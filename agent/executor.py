@@ -35,7 +35,7 @@ MOCK_GUESTS = [
 
 def publish_to_pubsub(project_id: str, topic_id: str, message: dict) -> str | None:
     """Publish a message to Cloud Pub/Sub (if available)."""
-    if not project_id or os.getenv("USE_MOCK_GEMINI", "false").upper() == "TRUE":
+    if not project_id or os.getenv("DISABLE_GCP", "true").upper() == "TRUE":
         return None
     try:
         from google.cloud import pubsub_v1

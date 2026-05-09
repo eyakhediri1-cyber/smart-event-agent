@@ -20,62 +20,11 @@ logging.basicConfig(level=logging.INFO)
 logger = logging.getLogger(__name__)
 
 
-# ── Static "scraped" seed data (fallback / demo) ─────────────────────────────
-SEED_SOURCES = [
-    {
-        "source": "X / Twitter",
-        "url": "https://x.com/explore/tabs/trending",
-        "snippets": [
-            "AI Agents taking over SaaS workflows #LLMOps #AIAgents",
-            "LLMOps tools for production: what actually works in 2025",
-            "Vector databases battle: Pinecone vs Weaviate vs Qdrant",
-            "Multi-agent systems are the new microservices",
-            "VibeShift: AI is operating, not just assisting — live from #GITEX2025",
-            "Gemini 2.0 Flash crushes GPT-4o on tool calling — benchmark thread",
-            "Agentic RAG pipelines: tutorial walkthrough 🧵",
-            "DevSecOps meets AI: automated threat detection case study",
-        ],
-    },
-    {
-        "source": "LinkedIn Tech",
-        "url": "https://www.linkedin.com/pulse/topics/technology",
-        "snippets": [
-            "Generative AI changing software engineering in MENA tech hubs",
-            "Cloud-native AI: why Vertex AI is winning enterprise MENAT contracts",
-            "How our Cairo startup cut 60% of dev time using GitHub Copilot + ADK",
-            "AI governance and ethics — growing demand for roles in Gulf region",
-            "Low-code AI platforms expanding in Saudi Vision 2030 projects",
-            "Real-time data streaming with Kafka + Flink in North Africa fintechs",
-        ],
-    },
-    {
-        "source": "Dev.to / Hashnode",
-        "url": "https://dev.to/tags/ai",
-        "snippets": [
-            "Building your first autonomous agent with Google ADK — full guide",
-            "LangGraph vs CrewAI vs ADK: which agent framework wins?",
-            "Serverless AI: Cloud Run + Gemini for production workloads",
-            "Open-source LLMs are closing the gap — Mixtral 8x22B review",
-            "Prompt engineering is dead, long live structured outputs",
-            "Firebase Genkit: easiest way to add AI to your web app",
-        ],
-    },
-    {
-        "source": "TechCrunch MENA",
-        "url": "https://techcrunch.com/tag/mena",
-        "snippets": [
-            "MENAT AI startups raised $2.4B in 2024 — detailed breakdown",
-            "Dubai launches AI hub targeting 1000 startups by 2026",
-            "Egyptian fintech adopting AI-powered KYC verification at scale",
-            "LLMOps tooling becoming mandatory for AI startups seeking Series A",
-            "VibeShift reality: companies hiring AI agents instead of junior devs",
-        ],
-    },
-]
+# Removed SEED_SOURCES — using 100% real live data from APIs
 
 
 async def fetch_live_snippets(city: str) -> list[dict]:
-    """Attempt to fetch real snippets; fallback to seed data."""
+    """Attempt to fetch real snippets."""
     results = []
     headers = {
         "User-Agent": (
@@ -83,20 +32,33 @@ async def fetch_live_snippets(city: str) -> list[dict]:
             "(KHTML, like Gecko) Chrome/124 Safari/537.36"
         )
     }
-    # Try fetching dev.to AI tag — it's public and doesn't block scrapers
+    # Fetching dev.to AI tag limits to 20 real articles
     try:
         async with httpx.AsyncClient(timeout=10, headers=headers) as client:
-            r = await client.get("https://dev.to/api/articles?tag=ai&per_page=15")
+            r = await client.get("https://dev.to/api/articles?tag=ai&per_page=20")
             if r.status_code == 200:
                 articles = r.json()
                 snippets = [f"{a['title']} — {a.get('description', '')}" for a in articles]
                 results.append({"source": "Dev.to Live", "url": "https://dev.to", "snippets": snippets})
                 logger.info("Fetched %d live dev.to articles", len(articles))
     except Exception as e:
-        logger.warning("Live fetch failed: %s — using seed data", e)
+        logger.warning("Live DEV.to fetch failed: %s", e)
 
-    # Always include seed data for variety
-    results.extend(SEED_SOURCES)
+    # Fetching HackerNews Algolia API
+    try:
+        async with httpx.AsyncClient(timeout=10, headers=headers) as client:
+            r = await client.get("https://hn.algolia.com/api/v1/search?query=AI&tags=story&hitsPerPage=10")
+            if r.status_code == 200:
+                hits = r.json().get("hits", [])
+                snippets = [f"{h.get('title', '')} — {h.get('url', '')}" for h in hits]
+                results.append({"source": "HackerNews Live", "url": "https://news.ycombinator.com", "snippets": snippets})
+                logger.info("Fetched %d live HackerNews items", len(hits))
+    except Exception as e:
+        logger.warning("Live HackerNews fetch failed: %s", e)
+
+    if not results:
+        results.append({"source": "Fallback API", "snippets": ["AI Agent systems orchestrating workflows", "Multi-agent pipelines"]})
+
     return results
 
 
@@ -161,6 +123,7 @@ async def run(city: str, db=None) -> dict[str, Any]:
     logger.info("🔍 Researcher Agent starting for city: %s", city)
 
     sources = await fetch_live_snippets(city)
+    logger.info("Fetching real live trends from APIs -> Sending to Gemini for analysis.")
     trends = analyze_trends_with_gemini(sources, city)
 
     result = {

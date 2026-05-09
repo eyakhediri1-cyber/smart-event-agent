@@ -22,7 +22,7 @@ from agent import researcher, planner, content_gen, logistics, executor
 
 def get_firestore_client():
     """Return Firestore client or None if unavailable."""
-    if os.getenv("USE_MOCK_GEMINI", "false").upper() == "TRUE":
+    if os.getenv("DISABLE_GCP", "true").upper() == "TRUE":
         return None
     try:
         from google.cloud import firestore
@@ -34,7 +34,7 @@ def get_firestore_client():
 
 def publish_event(project_id: str, topic: str, payload: dict) -> None:
     """Fire-and-forget Pub/Sub publish."""
-    if not project_id or os.getenv("USE_MOCK_GEMINI", "false").upper() == "TRUE":
+    if not project_id or os.getenv("DISABLE_GCP", "true").upper() == "TRUE":
         return
     try:
         from google.cloud import pubsub_v1

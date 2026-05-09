@@ -145,7 +145,11 @@ function renderResults(data) {
 
   // Trends
   const trendsList = document.getElementById('trendsList');
-  trendsList.innerHTML = (data.trends || []).slice(0, 5).map(t => `
+  let tData = data.trends || [];
+  if (!Array.isArray(tData)) {
+    tData = tData.trends || [tData];
+  }
+  trendsList.innerHTML = tData.slice(0, 5).map(t => `
     <div class="trend-item">
       <div class="trend-rank">#${t.rank}</div>
       <div class="trend-info">
@@ -195,7 +199,7 @@ function renderResults(data) {
     ${agenda.filter(s => s.day === day).map(s => `
       <div class="agenda-item">
         <div class="agenda-time">${s.time || ''}</div>
-        <span class="agenda-type-badge type-${(s.type || 'other').toLowerCase().replace(/\s/g,'-')}">${s.type || ''}</span>
+        <span class="agenda-type-badge type-${(s.type || 'other').toLowerCase().replace(/\s/g, '-')}">${s.type || ''}</span>
         <div class="agenda-content">
           <h4>${s.title}</h4>
           <p>${s.description || ''} ${s.speaker ? `· <em>${s.speaker}</em>` : ''}</p>
@@ -231,13 +235,13 @@ function renderResults(data) {
       <div class="budget-bar-row">
         <div class="budget-bar-bg"><div class="budget-bar-fill" style="width:${val.percentage}%"></div></div>
       </div>
-      <span class="budget-amount">$${Number(val.amount).toLocaleString(undefined, {maximumFractionDigits:0})}</span>
+      <span class="budget-amount">$${Number(val.amount).toLocaleString(undefined, { maximumFractionDigits: 0 })}</span>
     </div>
   `).join('') + `
     <div class="budget-total-row">
       <span>Total allocated</span>
       <span class="surplus-badge ${bb.feasible ? 'ok' : 'over'}">
-        ${bb.feasible ? '✅' : '⚠️'} Surplus $${Number(bb.surplus || 0).toLocaleString(undefined, {maximumFractionDigits:0})}
+        ${bb.feasible ? '✅' : '⚠️'} Surplus $${Number(bb.surplus || 0).toLocaleString(undefined, { maximumFractionDigits: 0 })}
       </span>
     </div>
   `;
@@ -271,14 +275,14 @@ function renderResults(data) {
 
   // Guest grid — use static list since result doesn't expose individual guests
   const guests = [
-    {name:'Ahmed Ben Ali', role:'AI Engineer'},
-    {name:'Yasmine Khalil', role:'ML Researcher'},
-    {name:'Omar Mansour', role:'Startup Founder'},
-    {name:'Sara El-Amin', role:'DevRel Engineer'},
-    {name:'Karim Tazi', role:'Cloud Architect'},
-    {name:'Nour Ibrahim', role:'Product Manager'},
-    {name:'Tarek Saleh', role:'CTO / Co-founder'},
-    {name:'Ines Belhaj', role:'Data Scientist'},
+    { name: 'Ahmed Ben Ali', role: 'AI Engineer' },
+    { name: 'Yasmine Khalil', role: 'ML Researcher' },
+    { name: 'Omar Mansour', role: 'Startup Founder' },
+    { name: 'Sara El-Amin', role: 'DevRel Engineer' },
+    { name: 'Karim Tazi', role: 'Cloud Architect' },
+    { name: 'Nour Ibrahim', role: 'Product Manager' },
+    { name: 'Tarek Saleh', role: 'CTO / Co-founder' },
+    { name: 'Ines Belhaj', role: 'Data Scientist' },
   ];
   document.getElementById('inviteGrid').innerHTML = guests.map(g => `
     <div class="invite-item">
@@ -313,7 +317,7 @@ function resetUI() {
   document.getElementById('statusPanel').classList.remove('visible');
   for (let i = 1; i <= 5; i++) {
     const el = document.getElementById(`step-${i}`);
-    if (el) { el.className = 'step'; el.querySelector('.step-icon').textContent = ['🔍','🧩','✍️','📍','📩'][i-1]; }
+    if (el) { el.className = 'step'; el.querySelector('.step-icon').textContent = ['🔍', '🧩', '✍️', '📍', '📩'][i - 1]; }
   }
 }
 function showError(msg) {

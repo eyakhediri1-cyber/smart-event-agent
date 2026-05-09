@@ -38,7 +38,7 @@ def _get_mock_response(prompt: str) -> str:
             "tagline": "Where AI stops assisting and starts operating",
             "format": "hackathon",
             "target_audience": "AI engineers, ML researchers, startup founders, CTOs",
-            "date": "2025-06-20",
+            "date": "2026-06-20",
             "duration_days": 2,
             "capacity": 200,
             "why_this_theme": "AI agents are the #1 trend - perfect timing for autonomous systems hackathon",
@@ -236,7 +236,7 @@ def get_client():
                 USE_MOCK = True
                 return None, "mock"
             _client = genai.Client(api_key=api_key)
-            _MODEL = "gemini-2.0-flash"
+            _MODEL = "gemini-2.5-flash"
 
         logger.info("✅ Gemini client ready (model: %s)", _MODEL)
         return _client, _MODEL
