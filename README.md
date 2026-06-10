@@ -89,4 +89,4 @@ docker run -e USE_MOCK_GEMINI=true smart-event-agent python -m agent.main 5000 T
 
 ---
 
-*Built for the **VibeShift Hackathon 2025** · Python · Gemini · Google Cloud*
+*Built for the **VibeShift Hackathon 2026** 
